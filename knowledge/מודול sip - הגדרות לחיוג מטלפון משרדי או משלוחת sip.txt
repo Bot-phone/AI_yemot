@@ -60,6 +60,18 @@ sip_record=yes
 
 ההקלטות ישמרו בסל מחזור תחת תיקיה `SIPRecordIn`.
 
+הקלטה של שיחה שלא נענתה לא נשמרת.
+
+ניתן לשמור, בנוסף להקלטה הרגילה, קובץ נפרד לכל צד בשיחה:
+
+```ini
+sip_record_split=yes
+```
+
+לצד ההקלטה ייווצרו שני קבצים נוספים באותו שם, עם סיומת `-account` (הצד של החשבון) ו-`-remote` (הצד השני).
+
+**שימו לב:** הגדרות ההקלטה, המייל והדו"ח שבשלוחה גוברות על ההגדרות שבקובץ `sip_configuring.ini` של המערכת (ראו בהמשך). הגדרה שלא נקבעה בשלוחה נלקחת מהקובץ. למשל, אם בקובץ מוגדר `sip_record=yes` ובשלוחה `sip_record=no`, שיחות שעוברות דרך השלוחה לא יוקלטו.
+
 ניתן לבקש שליחה למייל:
 
 ```ini
@@ -136,29 +148,42 @@ sip_not_send_spacel_headers=yes
 
 ---
 
-## סוג מערכת "חיוג SIP":
+## הגדרות לשיחות נכנסות לחשבונות ה-SIP של המערכת - `sip_configuring.ini`
 
-#### מחייג לשלוחת הSIP של המערכת
+יש לשים ערכים בקובץ `sip_configuring.ini` שתחת השלוחה הראשית. במערכת מסוג "חיוג SIP" לא ניתן להגיע לקבצים דרך האתר הרגיל - יש לבצע את הפעולה דרך האתר החדש.
 
-יש לשים ערכים בקובץ `sip_configuring.ini` שתחת השלוחה הראשית. לא ניתן להגיע לקבצים דרך האתר הרגיל - יש לבצע את הפעולה דרך האתר החדש.
+##### הגדרות שחלות על כל שיחה שנכנסת לחשבון SIP של המערכת
 
-ערכים אפשריים בקצרה, כי זה דומה לערכים שאפשריים בשלוחה:
+מכל מקום שממנו הגיעה: סוג מערכת "חיוג SIP", מספר משנה שמחייג לחשבון, שלוחת `type=sip` (הגדרות השלוחה גוברות), מודול תור וניתוב שיחות לפי תור, וחיוג פנימי מחשבון SIP אחר.
+
+| הגדרה | הסבר |
+| --- | --- |
+| `sip_record=yes` | להקליט |
+| `sip_record_split=yes` | קובץ נפרד לכל צד בשיחה, בנוסף להקלטה |
+| `sip_send_mail=yes` | לשלוח את ההקלטה גם למייל |
+| `sip_send_mail_to=my@yemot.co.il` | מייל שונה מהמערכת |
+| `sip_ymgr_logger=no` | לבטל את דו"ח השיחות (תיקיית SipLogs) |
+| `sip_webhook_url=https://example.com/sip_call_end.php` | נתוני השיחה בסיומה לשרת שלכם, ראו בהמשך |
+
+דוגמה לקובץ:
 
 ```ini
-sip_music_on_hold= # מוזיקה בהמתנה
-sip_record=yes # להקליט
-sip_send_mail=yes # לשלוח גם מייל
-sip_send_mail_to=my@yemot.co.il # מייל שונה מהמערכת
-reverse_caller_id=yes # לשנות את צורת הזיהוי בשיחות נכנסות
+sip_record=yes
+sip_record_split=yes
+sip_webhook_url=https://example.com/sip_call_end.php
 ```
 
-כברירת מחדל, המערכת שומרת דו"ח שיחות (נמצא בתיקיית SipLogs)
+ההקלטות נשמרות בסל מחזור בתיקיה `SIPRecordIn`. הקלטה של שיחה שלא נענתה לא נשמרת.
 
-כדי לבטל את שמירת הדו"ח בשיחות נכנסות יש להגדיר
+כשהשיחה הגיעה מתור של המערכת והתור מקליט, השיחה לא מוקלטת פעם נוספת. בדו"ח ובנתוני השיחה מופיעה ההקלטה של התור.
 
-```ini
-sip_ymgr_logger=no
-```
+##### הגדרות לסוג מערכת "חיוג SIP" ולמספר משנה שמחייג לחשבון
+
+| הגדרה | הסבר |
+| --- | --- |
+| `sip_music_on_hold=שם המוזיקה` | מוזיקה בהמתנה |
+| `reverse_caller_id=yes` | לשנות את צורת הזיהוי בשיחות נכנסות |
+| `sip_timeout=30` | זמן חיוג בשניות (ברירת מחדל 35) |
 
 ---
 
@@ -194,6 +219,22 @@ sip_send_mail_to=my@yemot.co.il
 logger=no
 ```
 
+ניתן לשמור, בנוסף להקלטה, קובץ נפרד לכל צד בשיחה (סיומת `-account` לצד של החשבון ו-`-remote` לצד השני):
+
+```ini
+sip_record_split=yes
+```
+
+הקלטה של שיחה שלא נענתה לא נשמרת.
+
+ניתן לקבל את נתוני השיחה בסיומה לשרת שלכם:
+
+```ini
+sip_webhook_url=https://example.com/sip_call_end.php
+```
+
+ראו בהמשך: "קבלת נתוני השיחה לשרת שלכם (webhook)".
+
 מוזיקה בהמתנה במהלך השהייה של השיחה, בחירת מחדל מושמעת מוזיקה בהמתנה בחירת מחדל אם אתה מעבירים את הלקוח להמתנה, ניתן להגדיר מוזיקה בהמתנה מיוחדת לערוץ:
 
 ```ini
@@ -225,6 +266,8 @@ sip_out_callerid_US=+134770770770770
 ```
 
 **במקרה של שיחה כזו אין כלל חיוב יחידות.**
+
+שיחה פנימית נרשמת גם אצל החשבון שמקבל אותה, כשיחה נכנסת: הקלטה, דו"ח שיחות ונתוני שיחה (webhook) לפי `sip_configuring.ini` של המערכת שלו. אצל החשבון המחייג השיחה נרשמת כרגיל, לפי `sip_out_configuring.ini`.
 
 ישנה אפשרות גם להגדיר חיוגים מקוצרים בחיוג לשלוחת SIP אחרת, למשל, אם אתם רוצים שבמקום לחייג כל פעם את המספר מערכת המלא בשביל להגיע לחשבון הSIP אפשר להכניס בקובץ `sip_speed_local_dial.ini` חיוגים מקוצרים.
 
@@ -265,6 +308,153 @@ sip_out_callerid_US=+134770770770770
 חיוג ל 100 יתחלף בזמן החיוג ל 0773137777
 
 חיוג ל 55 יתחלף בזמן החיוג ל 0733137770
+
+---
+
+## קבלת נתוני השיחה לשרת שלכם (webhook)
+
+בסיום כל שיחה של חשבון SIP במערכת, נכנסת או יוצאת, שנענתה או שלא נענתה, ניתן לקבל לשרת שלכם את כל נתוני השיחה.
+
+לשיחות נכנסות ההגדרה היא בקובץ `sip_configuring.ini`, ולשיחות יוצאות בקובץ `sip_out_configuring.ini`:
+
+```ini
+sip_webhook_url=https://example.com/sip_call_end.php
+```
+
+ניתן להוסיף לכתובת פרמטרים קבועים (למשל מפתח זיהוי של המערכת שלכם), כל פרמטר בשורה נפרדת:
+
+```ini
+sip_webhook_add_1=token=abc123
+sip_webhook_add_2=system=office
+```
+
+בדוגמה הזו הכתובת שתיקרא היא `https://example.com/sip_call_end.php?token=abc123&system=office`
+
+לא ניתן לכתוב בערכים שבקובץ את התווים `& ; | ( ) < > $ ' "`, ולכן כל פרמטר נכתב בשורה משלו.
+
+הנתונים נשלחים ב-POST, כטופס רגיל (`application/x-www-form-urlencoded`), ברקע, כך שהשליחה לא מעכבת את השיחה.
+
+השדות זהים לשדות של שיחה בפעולה [getCalls](<מודול API - תקשור עם מחשבים וממשקי נתונים חיצוניים.txt#מוניטור-SIP-בזמן-אמת-מערכת-SiP_panel>), עם כמה תוספות. **כל הזמנים במילישניות** (Unix).
+
+| שדה | הסבר |
+| --- | --- |
+| id | מזהה השיחה (זהה למזהה ב-getCalls) |
+| account | חשבון ה-SIP, למשל `0773137770=2` |
+| callType | `IN` - שיחה נכנסת, `OUT` - שיחה יוצאת |
+| source | המספר שממנו הגיעה השיחה |
+| destination | היעד: בשיחה נכנסת - החשבון, בשיחה יוצאת - המספר שחויג |
+| startTime | תחילת השיחה |
+| answeredTime | זמן המענה (ריק אם השיחה לא נענתה) |
+| endTime | סיום השיחה |
+| status | `ended` |
+| dialStatus | תוצאת החיוג (ראו טבלה בהמשך) |
+| hasRecord | האם יש הקלטה: `true` / `false` |
+| recordPath | נתיב ההקלטה |
+| recordPathAccount | הקובץ של הצד של החשבון (רק כשיש קובץ נפרד לכל צד) |
+| recordPathRemote | הקובץ של הצד השני (רק כשיש קובץ נפרד לכל צד) |
+| history[N][event] | אירועי השיחה לפי הסדר: `start`, `answer`, `transfer`, `end` |
+| history[N][time] | זמן האירוע |
+| history[N][to] | באירוע `transfer` - המספר שאליו הועברה השיחה |
+| transfer[to] | המספר שאליו הועברה השיחה (רק בשיחה שהועברה) |
+| transfer[time] | זמן ההעברה |
+| transfer[answeredTime] | זמן המענה אחרי ההעברה |
+| transfer[dialStatus] | תוצאת החיוג של ההעברה |
+| transfer[recordPath] | הקלטת החלק שאחרי ההעברה (אם מוקלט) |
+
+הערכים העיקריים של `dialStatus`:
+
+| ערך | הסבר |
+| --- | --- |
+| ANSWER | השיחה נענתה |
+| NOANSWER | לא נענתה עד שהסתיים זמן החיוג |
+| BUSY | תפוס או שהשיחה נדחתה |
+| CANCEL | המתקשר ניתק לפני המענה |
+| CHANUNAVAIL | החשבון לא מחובר |
+
+שיחה שהועברה (העברה עיוורת או העברה מתווכת) מדווחת פעם אחת, בסיום האמיתי של השיחה, עם אירוע `transfer` ב-`history` ופרטי ההעברה ב-`transfer`.
+
+כשהשיחה הגיעה מתור שמקליט, `recordPath` מצביע על ההקלטה של התור.
+
+##### דוגמאות לנתונים שנשלחים
+
+(השדות נשלחים מקודדים כטופס. כאן הם מוצגים לא מקודדים, לנוחות הקריאה.)
+
+**שיחה נכנסת שנענתה, עם קובץ נפרד לכל צד:**
+
+```ini
+id=xSP-1794560253.0
+account=0773137770=2
+callType=IN
+source=0501234567
+destination=0773137770=2
+startTime=1794560253168
+answeredTime=1794560256209
+endTime=1794560371714
+status=ended
+dialStatus=ANSWER
+hasRecord=true
+recordPath=ivr2://Trash/SIPRecordIn/DID-0773137770-Phone-0501234567-routing-0773137770=2-Date-2026-11-13-10-57-33.wav
+recordPathAccount=ivr2://Trash/SIPRecordIn/DID-0773137770-Phone-0501234567-routing-0773137770=2-Date-2026-11-13-10-57-33-account.wav
+recordPathRemote=ivr2://Trash/SIPRecordIn/DID-0773137770-Phone-0501234567-routing-0773137770=2-Date-2026-11-13-10-57-33-remote.wav
+history[0][event]=start
+history[0][time]=1794560253168
+history[1][event]=answer
+history[1][time]=1794560256209
+history[2][event]=end
+history[2][time]=1794560371714
+```
+
+**שיחה נכנסת לחשבון שלא מחובר:**
+
+```ini
+id=xSP-1794560265.6
+account=0773137770=3
+callType=IN
+source=0501234567
+destination=0773137770=3
+startTime=1794560265989
+answeredTime=
+endTime=1794560265994
+status=ended
+dialStatus=CHANUNAVAIL
+hasRecord=false
+recordPath=
+history[0][event]=start
+history[0][time]=1794560265989
+history[1][event]=end
+history[1][time]=1794560265994
+```
+
+**שיחה יוצאת שהחשבון העביר למספר אחר:**
+
+```ini
+id=xSP-1794560338.24
+account=0773137770=2
+callType=OUT
+source=0773137770
+destination=0527654321
+startTime=1794560338969
+answeredTime=1794560342018
+endTime=1794560455520
+status=ended
+dialStatus=ANSWER
+hasRecord=true
+recordPath=ivr2://Trash/SIPRecord/DID-0773137770-Phone-0773137770-routing-0527654321-Date-2026-11-13-10-58-59.wav
+history[0][event]=start
+history[0][time]=1794560338969
+history[1][event]=answer
+history[1][time]=1794560342018
+history[2][event]=transfer
+history[2][time]=1794560401025
+history[2][to]=0581112222
+history[3][event]=end
+history[3][time]=1794560455520
+transfer[to]=0581112222
+transfer[time]=1794560401025
+transfer[answeredTime]=1794560405071
+transfer[dialStatus]=ANSWER
+transfer[recordPath]=ivr2://Trash/SIPRecord/DID-0773137770-Phone-0773137770-routing-0581112222-Date-2026-11-13-11-00-02.wav
+```
 
 ---
 
