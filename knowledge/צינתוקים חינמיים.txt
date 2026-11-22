@@ -252,17 +252,25 @@ run_tzintuk_automat=yes
 tzintuk_your_id=0773137770
 ```
 
-כברירת מחדל, אורך הצנתוק הוא 8 שניות
+כברירת מחדל, מקבל הצינתוק יכול לענות לצינתוק ולהקיש 1 למעבר למערכת.
 
-כדי לשנות את האורך יש להגדיר
+כדי לבטל את האפשרות לענות לצינתוק, יש להגדיר:
 
 ```ini
-tzintuk_timeout=9
+tzintuk_say_system_info_on_answer=no
 ```
 
-בדוגמה, אורך הצנתוק יהיה 9 שניות
+בהקשה על 1, מקבל הצינתוק מועבר לשלוחה הראשית.
 
-(ניתן להגדיר עד 10 שניות)
+**שימו לב!** הגדרות ההפניה לפי המספר המחויג אינן חלות על שיחות של מענה לצינתוק.
+
+כדי להעביר לשלוחה מסוימת, יש להגדיר:
+
+```ini
+tzintuk_on_answer_goto=/2/8
+```
+
+בדוגמה זו, בהקשה על 1 מקבל הצינתוק יועבר לשלוחה 2/8.
 
 ---
 
@@ -350,12 +358,16 @@ tzintuk_invitation_join_to_list_say_did_number=077XXX
 דוגמה לעריכת תפריט ניהול: (ברירת מחדל)
 
 ```ini
+tzintuk_admin_menu_options_0=noop
 tzintuk_admin_menu_options_1=run_tzintuk
 tzintuk_admin_menu_options_2=removing_phone
 tzintuk_admin_menu_options_3=reset_list
-tzintuk_admin_menu_options_1=say_amount_members
+tzintuk_admin_menu_options_4=say_amount_members
 tzintuk_admin_menu_options_5=invitation_join
 tzintuk_admin_menu_options_6=blocking_phone
+tzintuk_admin_menu_options_7=noop
+tzintuk_admin_menu_options_8=noop
+tzintuk_admin_menu_options_9=noop
 ```
 
 ברירת מחדל בסיום חוזר שלב אחד אחורה ניתן להגדיר מעבר לשלוחה אחרת או ניתוק | ראה [כאן (ניתוב)](<הגדרות גלובליות-הגדרות לכל השלוחות-הגדרות בכניסה לשלוחות ולמערכת-והסברים כלליים.txt#ניתוב>) את האפשרויות להגדרה.
